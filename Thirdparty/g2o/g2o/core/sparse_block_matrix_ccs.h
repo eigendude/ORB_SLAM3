@@ -27,18 +27,14 @@
 #ifndef G2O_SPARSE_BLOCK_MATRIX_CCS_H
 #define G2O_SPARSE_BLOCK_MATRIX_CCS_H
 
-#include <vector>
-#include <cassert>
-#include <Eigen/Core>
-
 #include "../../config.h"
 #include "matrix_operations.h"
 
-#ifdef _MSC_VER
+#include <cassert>
 #include <unordered_map>
-#else
-#include <tr1/unordered_map>
-#endif
+#include <vector>
+
+#include <Eigen/Core>
 
 namespace g2o {
 
@@ -223,7 +219,7 @@ namespace g2o {
       //! rows of the matrix
       int rows() const {return _rowBlockIndices.size() ? _rowBlockIndices.back() : 0;}
 
-      typedef std::tr1::unordered_map<int, MatrixType*> SparseColumn;
+      typedef std::unordered_map<int, MatrixType*> SparseColumn;
 
       SparseBlockMatrixHashMap(const std::vector<int>& rowIndices, const std::vector<int>& colIndices) :
         _rowBlockIndices(rowIndices), _colBlockIndices(colIndices)

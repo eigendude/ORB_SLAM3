@@ -27,19 +27,14 @@
 #ifndef G2O_AIS_HYPER_GRAPH_HH
 #define G2O_AIS_HYPER_GRAPH_HH
 
-#include <map>
-#include <set>
 #include <bitset>
 #include <cassert>
-#include <vector>
-#include <limits>
 #include <cstddef>
-
-#ifdef _MSC_VER
+#include <limits>
+#include <map>
+#include <set>
 #include <unordered_map>
-#else
-#include <tr1/unordered_map>
-#endif
+#include <vector>
 
 
 /** @addtogroup graph */
@@ -90,7 +85,7 @@ namespace g2o {
       typedef std::set<Edge*>                           EdgeSet;
       typedef std::set<Vertex*>                         VertexSet;
 
-      typedef std::tr1::unordered_map<int, Vertex*>     VertexIDMap;
+      typedef std::unordered_map<int, Vertex*> VertexIDMap;
       typedef std::vector<Vertex*>                      VertexContainer;
 
       //! abstract Vertex, your types must derive from that one
