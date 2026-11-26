@@ -19,13 +19,12 @@
 
 #include "ORBmatcher.h"
 
-#include<limits.h>
-
-#include <opencv2/opencv.hpp>
-
 #include "DBoW2/FeatureVector.h"
 
-#include<stdint-gcc.h>
+#include <limits.h>
+#include <stdint.h>
+
+#include <opencv2/opencv.hpp>
 
 using namespace std;
 

@@ -9,13 +9,13 @@
  *
  */
 
- 
-#include <vector>
-#include <string>
-#include <sstream>
-#include <stdint-gcc.h>
 
 #include "FORB.h"
+
+#include <sstream>
+#include <stdint.h>
+#include <string>
+#include <vector>
 
 using namespace std;
 
