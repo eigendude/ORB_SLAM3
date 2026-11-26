@@ -42,11 +42,13 @@ if(NOT OpenCV_FOUND)
    endif()
 endif()
 
+find_package(Boost REQUIRED COMPONENTS serialization)
+
 set(LIBRARY_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/lib)
 
 include_directories(${OpenCV_INCLUDE_DIRS})
 add_library(DBoW2 SHARED ${SRCS_DBOW2} ${SRCS_DUTILS})
-target_link_libraries(DBoW2 ${OpenCV_LIBS})
+target_link_libraries(DBoW2 ${OpenCV_LIBS} Boost::serialization)
 
 # Install headers
 install(
