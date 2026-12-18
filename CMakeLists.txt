@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(ORB_SLAM_OASIS)
 
+option(WITH_CUDA_ORB "Accelerate ORB feature extraction with CUDA" OFF)
 option(BUILD_EXAMPLES "Build ORB_SLAM_OASIS examples" ON)
 
 IF(NOT CMAKE_BUILD_TYPE)
@@ -107,6 +108,23 @@ include/SerializationUtils.h
 include/NumericChecks.h
 include/Config.h
 include/Settings.h)
+
+if(WITH_CUDA_ORB)
+  if(CMAKE_VERSION VERSION_LESS 3.18)
+    message(FATAL_ERROR "WITH_CUDA_ORB requires CMake 3.18 or later")
+  endif()
+  enable_language(CUDA)
+  set_property(TARGET ${PROJECT_NAME} PROPERTY CUDA_STANDARD 17)
+  find_package(CUDAToolkit REQUIRED)
+  add_library(orb_cuda OBJECT src/cuda/OrbFeatures.cu)
+  set_target_properties(orb_cuda PROPERTIES CUDA_STANDARD 17
+                                           CUDA_STANDARD_REQUIRED ON
+                                           POSITION_INDEPENDENT_CODE ON)
+  target_include_directories(orb_cuda SYSTEM PRIVATE ${OpenCV_INCLUDE_DIRS})
+  target_sources(${PROJECT_NAME} PRIVATE $<TARGET_OBJECTS:orb_cuda>)
+  target_link_libraries(${PROJECT_NAME} CUDA::cudart)
+  set_property(SOURCE src/ORBextractor.cc APPEND PROPERTY COMPILE_DEFINITIONS WITH_CUDA_ORB)
+endif()
 
 add_subdirectory(Thirdparty/DBoW2)
 add_subdirectory(Thirdparty/g2o)

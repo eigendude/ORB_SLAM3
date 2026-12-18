@@ -60,6 +60,9 @@
 #include <iostream>
 
 #include "ORBextractor.h"
+#ifdef WITH_CUDA_ORB
+#include "cuda/OrbFeatures.h"
+#endif
 
 
 using namespace cv;
@@ -791,6 +794,12 @@ namespace ORB_SLAM3
         allKeypoints.resize(nlevels);
 
         const float W = 35;
+#ifdef WITH_CUDA_ORB
+        const bool detected = CudaOrb::Prepare(mvImagePyramid, EDGE_THRESHOLD - 3, W,
+                                               iniThFAST, minThFAST, allKeypoints);
+#else
+        const bool detected = false;
+#endif
 
         for (int level = 0; level < nlevels; ++level)
         {
@@ -800,7 +809,10 @@ namespace ORB_SLAM3
             const int maxBorderY = mvImagePyramid[level].rows-EDGE_THRESHOLD+3;
 
             vector<cv::KeyPoint> vToDistributeKeys;
-            vToDistributeKeys.reserve(nfeatures*10);
+            if (detected)
+                vToDistributeKeys.swap(allKeypoints[level]);
+            else
+                vToDistributeKeys.reserve(nfeatures*10);
 
             const float width = (maxBorderX-minBorderX);
             const float height = (maxBorderY-minBorderY);
@@ -810,7 +822,7 @@ namespace ORB_SLAM3
             const int wCell = ceil(width/nCols);
             const int hCell = ceil(height/nRows);
 
-            for(int i=0; i<nRows; i++)
+            for(int i=0; !detected && i<nRows; i++)
             {
                 const float iniY =minBorderY+i*hCell;
                 float maxY = iniY+hCell+6;
@@ -898,6 +910,10 @@ namespace ORB_SLAM3
             }
         }
 
+#ifdef WITH_CUDA_ORB
+        if (detected && CudaOrb::Orient(allKeypoints, umax))
+            return;
+#endif
         // compute orientations
         for (int level = 0; level < nlevels; ++level)
             computeOrientation(mvImagePyramid[level], allKeypoints[level], umax);
@@ -1125,6 +1141,9 @@ namespace ORB_SLAM3
         //_keypoints.reserve(nkeypoints);
         _keypoints = vector<cv::KeyPoint>(nkeypoints);
 
+#ifdef WITH_CUDA_ORB
+        Mat accelerated = CudaOrb::Describe(allKeypoints, pattern, nkeypoints);
+#endif
         int offset = 0;
         //Modified for speeding up stereo fisheye matching
         int monoIndex = 0, stereoIndex = nkeypoints-1;
@@ -1136,14 +1155,17 @@ namespace ORB_SLAM3
             if(nkeypointsLevel==0)
                 continue;
 
-            // preprocess the resized image
-            Mat workingMat = mvImagePyramid[level].clone();
-            GaussianBlur(workingMat, workingMat, Size(7, 7), 2, 2, BORDER_REFLECT_101);
-
-            // Compute the descriptors
-            //Mat desc = descriptors.rowRange(offset, offset + nkeypointsLevel);
-            Mat desc = cv::Mat(nkeypointsLevel, 32, CV_8U);
-            computeDescriptors(workingMat, keypoints, desc, pattern);
+            Mat desc;
+#ifdef WITH_CUDA_ORB
+            if (!accelerated.empty())
+                desc = accelerated.rowRange(offset, offset + nkeypointsLevel);
+            else
+#endif
+            {
+                Mat workingMat = mvImagePyramid[level].clone();
+                GaussianBlur(workingMat, workingMat, Size(7, 7), 2, 2, BORDER_REFLECT_101);
+                computeDescriptors(workingMat, keypoints, desc, pattern);
+            }
 
             offset += nkeypointsLevel;
 

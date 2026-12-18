@@ -117,6 +117,29 @@ chmod +x build.sh
 
 This will create **libORB_SLAM3.so** at *lib* folder and the executables in *Examples* folder. The build system has been modernized to use C++23 standard and latest OpenCV APIs.
 
+### Optional CUDA feature extraction
+
+Set `WITH_CUDA_ORB=ON` to run FAST detection, nonmaximum suppression,
+corner sorting, intensity moments, Gaussian filtering and rotated BRIEF
+comparisons on an NVIDIA GPU. The CPU builds the pyramid, distributes
+features with the octree, computes the angles and runs the SLAM back end.
+
+Use CMake 3.18 or newer and a CUDA toolkit with CUB and C++17 support.
+The following example targets a Quadro RTX 6000 with CUDA 12 and GCC 12
+as the CUDA host compiler. Adjust the architecture and host compiler for
+your system.
+
+```sh
+cmake -S . -B build -DBUILD_EXAMPLES=OFF -DWITH_CUDA_ORB=ON \
+  -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12
+cmake --build build --target ORB_SLAM_OASIS
+```
+
+The first completed CUDA frame logs the descriptor count. If CUDA fails
+during extraction, that worker falls back to CPU processing. A CUDA build
+requires the CUDA runtime library at load time. The default CPU build
+has no CUDA dependency.
+
 # 4. Running ORB-SLAM3 with your camera
 
 Directory `Examples` contains several demo programs and calibration files to run ORB-SLAM3 in all sensor configurations with Intel Realsense cameras T265 and D435i. The steps needed to use your own camera are: 
